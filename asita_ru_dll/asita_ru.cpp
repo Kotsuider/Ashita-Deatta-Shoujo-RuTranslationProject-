@@ -448,11 +448,11 @@ static void __attribute__((fastcall)) ObserveClear(void* self, void*) {
 
 static void __cdecl Record(unsigned short c) {
     g_pending = c;
-    g_origRecord(c);
 }
 
 static int __cdecl Advance() {
     if (g_pending == 0x8189 && mem<int>(0x6b5f14)) {
+        g_origRecord(g_pending);
         g_previousAdvance = 0;
         return 1;
     }
@@ -464,10 +464,86 @@ static int __cdecl Advance() {
     x += g_previousAdvance;
     g_previousAdvance = step;
     bool wrap = x > 0 && x + step > mem<int>(0x448780) - mem<int>(0x448778);
-    if (wrap) x = 0;
+    // The engine records before testing the width. Start the history line
+    // first so its first glyph isn't appended to the preceding line.
+    if (wrap) {
+        x = 0;
+        ((void (__cdecl *)())(g_base + 0xa550))();
+    }
+    g_origRecord(g_pending);
     g_endX = mem<int>(0x448778) + x + step;
     g_endY = mem<int>(0x44877c) + mem<int>(0x6b5f0c) + (wrap ? mem<int>(0x44878c) : 0);
     return wrap ? 0 : 1;
+}
+
+namespace History {
+// Native storage advances automatically after 40 codes. An explicit CR
+// advances again, leaving an empty record if the line ended exactly at 40.
+struct Block {
+    WORD text[40];
+    int page;
+    char voice[64];
+    BYTE active, padding[3];
+};
+static_assert(sizeof(Block) == 0x98, "history record layout");
+struct Pen { int x, y; };
+
+static const WORD* __attribute__((fastcall)) Next(const Block* block, Pen* pen, const WORD* current) {
+    const WORD* next = current + 1;
+    bool full = next == block->text + 40;
+    if (full) {
+        const Block* following = block + 1;
+        next = block != &mem<Block>(0x691c98) && following->active == 1 &&
+               following->page == block->page ? following->text : nullptr;
+    }
+    if (next && *next) {
+        pen->x += mem<int>(0x448788);
+        Glyph glyph;
+        void* font = mem<void*>(0x6b96f0);
+        if (font && GetGlyph(font, *next, glyph, false) &&
+            pen->x + glyph.advance > mem<int>(0x448780)) {
+            pen->x = mem<int>(0x448778);
+            pen->y += mem<int>(0x44878c);
+        }
+    } else {
+        pen->x = mem<int>(0x448778);
+        pen->y += mem<int>(0x44878c);
+        return nullptr;
+    }
+    // Let the outer loop pick up the next block and its voice metadata.
+    return full ? nullptr : next;
+}
+
+static bool Install() {
+    const BYTE init[] = {0x8b,0x0d,0x88,0x87,0x44,0};
+    const BYTE indent[] = {0x8b,0x15,0x78,0x87,0x44,0,0x8d,0x3c,0x11};
+    const BYTE newline[] = {0xe8,5,1,0xfe,0xff};
+    if (memcmp(g_base+0xa64a,init,sizeof init) || memcmp(g_base+0xa66e,indent,sizeof indent) ||
+        memcmp(g_base+0x2a446,newline,sizeof newline) ||
+        mem<DWORD>(0x40a78f) != 0x87880d8b || mem<DWORD>(0x40a7ba) != 0xfeee8c0f ||
+        mem<WORD>(0x40a7c5) != 0xe803) return false;
+
+    // ESI = block, EDI/EBP = pen. Keep the engine's draw and voice buttons.
+    BYTE loop[0x40a7c7 - 0x40a78f] = {
+        0x55,0x57,0x89,0xe2,0x89,0xf1,       // Pen on stack, edx=&pen, ecx=block
+        0xff,0x74,0x24,0x1c,                  // current ([original esp+14h])
+        0xe8,0,0,0,0,0x5f,0x5d,              // Next, restore updated pen
+        0x85,0xc0,0x89,0x44,0x24,0x14,       // test and store next
+        0x0f,0x85,0,0,0,0,                   // jnz draw glyph
+        0xa1,0x8c,0x87,0x44,0                // eax = line height for outer loop
+    };
+    int call = int((BYTE*)Next - (g_base+0xa78f+15));
+    int back = 0x40a6ae - (0x40a78f+29);
+    memcpy(loop+11,&call,4);
+    memcpy(loop+25,&back,4);
+    memset(loop+34,0x90,sizeof loop-34);
+    const BYTE left[] = {0x8b,0x3d,0x78,0x87,0x44,0}; // initialize EDI once per page
+    BYTE nop[sizeof indent];
+    memset(nop,0x90,sizeof nop);
+    return PatchBytes(0x40a64a,left,sizeof left) && PatchBytes(0x40a66e,nop,sizeof nop)
+        && PatchBytes(0x40a78f,loop,sizeof loop)
+        && PatchBytes(0x42a446,nop,sizeof newline); // handled in Advance
+}
 }
 
 static bool Bounds(BYTE* dst, int pitch, int& w, int& h) {
@@ -1489,6 +1565,7 @@ static void Init() {
 
     if (!Choice::install()) Log("Native choice compositor retained\n");
     bool ok = InstallDialogueParser()
+           && History::Install()
            && Jump(0x405930, (void*)Draw, 7, (void**)&g_origDraw)
            && Jump(0x40a4b0, (void*)Record, 5, (void**)&g_origRecord)
            && Jump(0x40a110, (void*)Advance, 5, NULL)

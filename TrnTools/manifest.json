@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
-  "generated_at": "2026-12-31T18:10:50.237Z",
-  "version": "0.1.0",
+  "generated_at": "2026-12-31T18:57:07.224Z",
+  "version": "0.1.1",
   "files": [
     {
       "path": "LoaderDll.dll",
@@ -15,8 +15,8 @@
     },
     {
       "path": "asita_ru.dll",
-      "sha256": "287ef723a72e9af86562631506cf3e4d2e3c8c01486d147d077a3b31452d5f22",
-      "size": 453120
+      "sha256": "71ec331fcd0206be969c3b795b8fd976d3c964ea818308bfccc5e16011909589",
+      "size": 453632
     },
     {
       "path": "asita_ru.ini",
