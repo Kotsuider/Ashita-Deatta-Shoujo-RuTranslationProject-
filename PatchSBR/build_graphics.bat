@@ -28,6 +28,9 @@ if errorlevel 1 (
     exit /b 1
 )
 
+chcp 65001 >nul
+call "%~dp0..\Обновить_Манифест.bat"
+if errorlevel 1 exit /b 1
 echo === Done! ..\update.pak is ready ===
 if "%~1"=="" pause
 exit /b 0

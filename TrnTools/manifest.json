@@ -1,0 +1,42 @@
+{
+  "manifest_version": 1,
+  "generated_at": "2026-12-31T18:10:50.237Z",
+  "version": "0.1.0",
+  "files": [
+    {
+      "path": "LoaderDll.dll",
+      "sha256": "82fae0f44f4ca0c9c37907df74cef2415eeb5fae1cf8d4f36f34ffcaf7e3cc0c",
+      "size": 6144
+    },
+    {
+      "path": "LocaleEmulator.dll",
+      "sha256": "c79c175fdad174aa46a72197d148316299a56f950aaab1b84930d09ee1084a88",
+      "size": 63488
+    },
+    {
+      "path": "asita_ru.dll",
+      "sha256": "287ef723a72e9af86562631506cf3e4d2e3c8c01486d147d077a3b31452d5f22",
+      "size": 453120
+    },
+    {
+      "path": "asita_ru.ini",
+      "sha256": "f30c51c11e905093efd8acc292f9074f550ebe795f075bdcf7ba803b170ee65c",
+      "size": 22
+    },
+    {
+      "path": "uif_config.json",
+      "sha256": "c577abd13ce99fb4d2db42ec46fb3c642ecce1855ff3bf85a736accdf2e14669",
+      "size": 539
+    },
+    {
+      "path": "update.pak",
+      "sha256": "5fdea41e12455ce58ed3850c2108116e3c0aa1076c347d8d8b0d96e2e2aa32cb",
+      "size": 52197281
+    },
+    {
+      "path": "winmm.dll",
+      "sha256": "c0d811ab222c4dadf62ea9d3d32c23a8c1882079eb3a21063b1647756330e0df",
+      "size": 390144
+    }
+  ]
+}

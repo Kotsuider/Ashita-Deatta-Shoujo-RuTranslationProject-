@@ -5,3 +5,5 @@ asita_ru.ini
 uif_config.json
 update.pak
 winmm.dll
+ПроверкаОбновленийПеревода.exe
+TrnTools/config.json

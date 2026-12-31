@@ -1,0 +1,8 @@
+*
+!/winmm.dll
+!/LoaderDll.dll
+!/LocaleEmulator.dll
+!/uif_config.json
+!/asita_ru.dll
+!/asita_ru.ini
+!/update.pak
