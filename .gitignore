@@ -1,0 +1,27 @@
+# Публикуем только файлы патча и инструменты.
+*
+!/PatchSBR/
+!/asita_ru_dll/
+!/patch_graphics/
+!/winmm.dll
+!/LoaderDll.dll
+!/LocaleEmulator.dll
+!/uif_config.json
+!/asita_ru.dll
+!/asita_ru.ini
+!/update.pak
+!/PatchSBR/*.bat
+!/PatchSBR/*.py
+!/asita_ru_dll/*.cpp
+!/asita_ru_dll/build.ps1
+!/patch_graphics/**/
+!/patch_graphics/**/*.png
+!/README.md
+!/.gitignore
+!/.gitattributes
+!/PATCH.txt
+
+*.bak
+*.log
+__pycache__/
+/patch_graphics

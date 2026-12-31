@@ -1,0 +1,24 @@
+{
+  "injector": {
+    "enable": true,
+    "target_module": "asita.exe",
+    "print_loaded_modules": true,
+    "load_modules": [
+      "asita_ru.dll"
+    ]
+  },
+  "locale_emulator": {
+    "enable": true,
+    "codepage": 932,
+    "locale": 1041,
+    "charset": 128,
+    "timezone": "Tokyo Standard Time",
+    "wait_for_exit": false
+  },
+  "allocate_console": false,
+  "window_manager": {
+    "enable": true,
+    "overwrite_title": "Девушка, которую я встретил завтра",
+    "process_existing_windows": true
+  }
+}
