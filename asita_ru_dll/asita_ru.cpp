@@ -1501,7 +1501,31 @@ static LRESULT CALLBACK CallWndProcHook(int nCode, WPARAM wParam, LPARAM lParam)
 // ============================================================================
 // 4. Runtime Patches for asita.exe
 // ============================================================================
+static bool InstallVoiceTrigger() {
+    // #VOICE sets the pending filename, cleared at 0x42a7c6. Translated
+    // quotes (EE FC) don't match either Japanese opening quote.
+    constexpr unsigned start = 0x429802;
+    const BYTE expected[] = {
+        0xa1,0x68,0x21,0x6c,0, 0x83,0xc4,8, 0x66,0x3d,0x81,0x75,
+        0xc7,5,0x98,0xdf,0x6f,0,0x68,0x21,0x6c,0,
+        0x89,0x2d,0x2c,0x97,0x6b,0,
+        0x74,0x0a, 0x66,0x3d,0x81,0x77, 0x0f,0x85,0x93,0,0,0
+    };
+    if (memcmp(&mem<BYTE>(start), expected, sizeof expected)) return false;
+    BYTE code[sizeof expected];
+    memcpy(code, expected, sizeof code);
+    // Keep both MOV stores (they preserve flags) and the native playback
+    // checks. Skip to 0x4298bd only when the filename is empty.
+    const BYTE check[] = {0x83,0xc4,8, 0x80,0x3d,0xa0,0x74,0x6b,0,0, 0x90,0x90};
+    memcpy(code, check, sizeof check);
+    memset(code + (0x42981e - start), 0x90, 6);
+    code[0x429825 - start] = 0x84; // JNE -> JE
+    return PatchBytes(start, code, sizeof code);
+}
+
 static void ApplyRuntimeExePatches() {
+    if (!InstallVoiceTrigger()) Log("ERROR: voice trigger patch failed\n");
+    else Log("Voice trigger installed\n");
     // 1. Default font name (0x4481e0 -> "MS Gothic")
     char fontBuf[16] = {};
     lstrcpynA(fontBuf, "MS Gothic", 16);
